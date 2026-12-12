@@ -137,6 +137,7 @@ export function renderRealm(outlet, params = {}) {
       el("h2", { text: title }),
       state.realm?.description ? el("p", { class: "subtitle", text: state.realm.description }) : el("p", { class: "subtitle", text: "Define words and phrases by continuous consensus." }),
       alert,
+      el("p", {}, [el("a", { class: "btn btn-small btn-ghost", href: `/realm?id=${encodeURIComponent(realmId)}`, "data-link": "", text: "Proclamations" })]),
       createForm(),
       el("section", { class: "panel" }, [el("h3", { text: "Words and phrases" }), wordsList()])
     );

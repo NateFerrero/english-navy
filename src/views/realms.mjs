@@ -200,6 +200,12 @@ export function renderRealms(outlet) {
               }`,
             }),
           ]),
+          el("a", {
+            class: "btn btn-small btn-ghost",
+            href: `/realm?id=${encodeURIComponent(realm.id)}`,
+            "data-link": "",
+            text: "Proclamations",
+          }),
           inviteForm(realm),
         ])
       )

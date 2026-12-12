@@ -119,6 +119,18 @@ export const realApi = {
     return request("/api/realms", { auth: true });
   },
 
+  async listProclamations({ realmId }) {
+    return request(`/api/proclamations?realmId=${encodeURIComponent(realmId)}`, { auth: true });
+  },
+
+  async createProclamation({ realmId, body }) {
+    return request(`/api/proclamations?realmId=${encodeURIComponent(realmId)}`, {
+      method: "POST",
+      auth: true,
+      body: { body },
+    });
+  },
+
   async createRealm({ title, description }) {
     return request("/api/realms", { method: "POST", auth: true, body: { title, description } });
   },
