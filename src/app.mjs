@@ -31,7 +31,10 @@ registerRoute("/profile", renderProfile);
 registerRoute("/realms", renderRealms);
 registerRoute("/realms/:realmId", renderRealm);
 registerRoute("/realms/:realmId/words/:wordId", renderWord);
-registerRoute("/realms/:realmId/words/:wordId/definitions/:definitionId", renderDefinition);
+registerRoute(
+ "/realms/:realmId/words/:wordId/definitions/:definitionId",
+ renderDefinition,
+);
 registerRoute("/settings", renderSettings);
 registerRoute("/signin", renderSignin);
 registerRoute("/signup", renderSignup);
