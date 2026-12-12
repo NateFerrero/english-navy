@@ -1,4 +1,4 @@
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE_NAME = `english-navy-${VERSION}`;
 
 // Keep this list intentionally small and stable; cache-on-demand fills in the rest.
@@ -24,6 +24,10 @@ const PRECACHE = [
   "/src/views/signin.mjs",
   "/src/views/welcome.mjs",
   "/src/views/profile.mjs",
+  "/src/views/contacts.mjs",
+  "/src/views/messages.mjs",
+  "/src/views/realms.mjs",
+  "/src/views/realm.mjs",
   "/src/views/settings.mjs",
   "/src/views/log.mjs",
   "/src/views/notfound.mjs",
@@ -71,6 +75,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (!isSameOrigin(url)) return;
+  if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(

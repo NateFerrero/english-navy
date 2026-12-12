@@ -105,12 +105,22 @@ async function handleApi(req, res, pathname) {
     for (const ext of [".mjs", ".js"]) {
       const modUrl = new URL(`./api/${name}${ext}`, import.meta.url);
       try {
-        const mod = await import(modUrl.href);
-        handler = mod.default;
-        break;
-      } catch {
-        /* try the next supported module extension */
+        await stat(modUrl);
+      } catch (err) {
+        if (err.code === "ENOENT") continue;
+        throw err;
       }
+      try {
+        const mod = await import(modUrl.href);
+        if (typeof mod.default !== "function") throw new Error("API module has no default handler function.");
+        handler = mod.default;
+      } catch (err) {
+        console.error(`[server] Failed to load API route '/api/${name}':`, err);
+        res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ error: "Could not load the API route. Check the server logs." }));
+        return;
+      }
+      break;
     }
     if (!handler) {
       res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });

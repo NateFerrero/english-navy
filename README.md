@@ -20,6 +20,12 @@ The English Navy — a small web app for user sign-up.
   and reloads for the whole session.
 - **Sign up** with an invite code, email address, and password.
   When no users exist, the invite code `0000-0000-0000` creates the initial account.
+- **Realm proclamations**: open a Realm from Realms to read its announcements.
+  Only the owner can publish; all members can read. Proclamations are read-only
+  plain text (up to 10,000 characters), numbered from 1 independently in each
+  Realm. IDs are arbitrary-precision positive integers, stored and returned as
+  decimal strings, never JSON numbers. Number allocation and publication are
+  atomic in the Realm's database.
 
 ## Run it
 
@@ -40,6 +46,9 @@ Then open:
 - http://localhost:3000/?api=mock — uses the in-browser mock API instead
 
 Set `PORT` to change the port (defaults to `3000`).
+
+If an API route cannot be loaded, check the server logs for the underlying
+error. In a fresh checkout, run `npm install` before starting the server.
 
 ## Project layout
 
@@ -99,6 +108,8 @@ Routes:
 | POST   | `/api/profile?pageRank=record/reset` | Record or reset signed-in top-menu page ranks in the user's **secondary** database |
 | GET    | `/api/invite-codes` | List invite codes created by the current user                         |
 | POST   | `/api/invite-codes` | Create 1-100 invite codes, up to 100 total per user                   |
+| GET    | `/api/proclamations?realmId=…` | Realm details and proclamations, newest first (members only) |
+| POST   | `/api/proclamations?realmId=…` | Publish `{ "body": "Plain text" }` (owner only); returns `{ "proclamation": { "id": "1", "body": "Plain text", "createdAt": "…" } } |
 
 ### Two-tier database architecture
 
@@ -130,3 +141,6 @@ clients need API access.
 
 Locally, `npm start` runs everything (the dev server routes `/api/*` to the same
 handler modules Vercel would run), defaulting to the `local` provider.
+
+Run `node scripts/test-proclamations.mjs` for proclamation permissions,
+Realm isolation, numeric ordering, and concurrent arbitrary-precision numbering.
