@@ -863,6 +863,41 @@ export const mockApi = {
     return { realm: publicRealm(realm, user.id) };
   },
 
+  async listProclamations({ realmId }) {
+    await delay(120);
+    const user = requireCurrentUser();
+    const realm = loadRealms().find(
+      (item) => item.id === realmId && item.members.some((member) => member.userId === user.id)
+    );
+    if (!realm) throw Object.assign(new Error("Realm not found."), { code: "REALM_NOT_FOUND" });
+    return { realm: publicRealm(realm, user.id), proclamations: [...(realm.proclamations || [])].reverse() };
+  },
+
+  async createProclamation({ realmId, body }) {
+    await delay(150);
+    const user = requireCurrentUser();
+    const realms = loadRealms();
+    const realm = realms.find(
+      (item) => item.id === realmId && item.members.some((member) => member.userId === user.id)
+    );
+    if (!realm) throw Object.assign(new Error("Realm not found."), { code: "REALM_NOT_FOUND" });
+    if (realm.ownerUserId !== user.id) {
+      throw Object.assign(new Error("Only the Realm owner can publish proclamations."), { code: "OWNER_REQUIRED" });
+    }
+    if (typeof body !== "string" || !body.trim()) {
+      throw Object.assign(new Error("Enter proclamation text."), { code: "TEXT_REQUIRED" });
+    }
+    if (body.length > 10000) {
+      throw Object.assign(new Error("Keep proclamations to 10,000 characters or fewer."), { code: "TEXT_TOO_LONG" });
+    }
+    const id = (BigInt(realm.lastProclamationId || "0") + 1n).toString();
+    const proclamation = { id, body: body.trim(), createdAt: new Date().toISOString() };
+    realm.lastProclamationId = id;
+    (realm.proclamations ||= []).push(proclamation);
+    saveRealms(realms);
+    return { proclamation };
+  },
+
   async inviteToRealm({ realmId, email }) {
     await delay(150);
     const user = requireCurrentUser();
